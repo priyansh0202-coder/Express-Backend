@@ -1,0 +1,392 @@
+{
+  "info": {
+    "name": "DealFlow API",
+    "description": "Complete API collection for DealFlow - Deal Management & Investor Matching Backend",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000/api" },
+    { "key": "accessToken", "value": "" },
+    { "key": "refreshToken", "value": "" },
+    { "key": "dealId", "value": "" },
+    { "key": "investorAccessToken", "value": "" },
+    { "key": "corporateAccessToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register - Investor",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/register",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test Investor\",\n  \"email\": \"testinvestor@example.com\",\n  \"password\": \"password123\",\n  \"role\": \"INVESTOR\"\n}"
+            }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "const res = pm.response.json();",
+                "if (res.data) {",
+                "  pm.collectionVariables.set('investorAccessToken', res.data.accessToken);",
+                "  pm.collectionVariables.set('refreshToken', res.data.refreshToken);",
+                "}"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Register - Corporate",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/register",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test Corp\",\n  \"email\": \"testcorp@example.com\",\n  \"password\": \"password123\",\n  \"role\": \"CORPORATE\"\n}"
+            }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "const res = pm.response.json();",
+                "if (res.data) {",
+                "  pm.collectionVariables.set('corporateAccessToken', res.data.accessToken);",
+                "}"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Login - Investor",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"investor1@dealflow.com\",\n  \"password\": \"password123\"\n}"
+            }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "const res = pm.response.json();",
+                "if (res.data) {",
+                "  pm.collectionVariables.set('investorAccessToken', res.data.accessToken);",
+                "  pm.collectionVariables.set('refreshToken', res.data.refreshToken);",
+                "}"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Login - Corporate",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"corporate1@dealflow.com\",\n  \"password\": \"password123\"\n}"
+            }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "const res = pm.response.json();",
+                "if (res.data) {",
+                "  pm.collectionVariables.set('corporateAccessToken', res.data.accessToken);",
+                "}"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/refresh-token",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/logout",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{investorAccessToken}}" }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Deals",
+      "item": [
+        {
+          "name": "Create Deal",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/deals",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{corporateAccessToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"companyName\": \"New Startup Inc.\",\n  \"industry\": \"Technology\",\n  \"investmentRequired\": 2000000,\n  \"expectedROI\": 30.5,\n  \"riskLevel\": \"MEDIUM\",\n  \"description\": \"A revolutionary AI platform that transforms business operations with intelligent automation and predictive analytics.\",\n  \"minInvestment\": 25000,\n  \"maxInvestment\": 500000,\n  \"targetAmount\": 2000000,\n  \"closingDate\": \"2026-12-31T00:00:00.000Z\",\n  \"tags\": [\"AI\", \"Automation\", \"SaaS\"]\n}"
+            }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "const res = pm.response.json();",
+                "if (res.data) {",
+                "  pm.collectionVariables.set('dealId', res.data.id);",
+                "}"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "List Deals",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/deals?limit=10&sort=expectedROI&order=desc",
+              "host": ["{{baseUrl}}"],
+              "path": ["deals"],
+              "query": [
+                { "key": "limit", "value": "10" },
+                { "key": "sort", "value": "expectedROI" },
+                { "key": "order", "value": "desc" }
+              ]
+            },
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{investorAccessToken}}" }
+            ]
+          }
+        },
+        {
+          "name": "List Deals - Filtered",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/deals?industry=Technology&riskLevel=MEDIUM&minROI=10&sort=expectedROI&order=desc",
+              "host": ["{{baseUrl}}"],
+              "path": ["deals"],
+              "query": [
+                { "key": "industry", "value": "Technology" },
+                { "key": "riskLevel", "value": "MEDIUM" },
+                { "key": "minROI", "value": "10" },
+                { "key": "sort", "value": "expectedROI" },
+                { "key": "order", "value": "desc" }
+              ]
+            },
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{investorAccessToken}}" }
+            ]
+          }
+        },
+        {
+          "name": "Get Deal by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/deals/{{dealId}}",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{investorAccessToken}}" }
+            ]
+          }
+        },
+        {
+          "name": "Get Recommended Deals",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/deals/recommended",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{investorAccessToken}}" }
+            ]
+          }
+        },
+        {
+          "name": "Update Deal",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/deals/{{dealId}}",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{corporateAccessToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"expectedROI\": 32.0,\n  \"description\": \"Updated: A revolutionary AI platform with expanded market reach.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Deal (Soft)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/deals/{{dealId}}",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{corporateAccessToken}}" }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Investor",
+      "item": [
+        {
+          "name": "Set Preferences",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/investor/preferences",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{investorAccessToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"riskAppetite\": \"MEDIUM\",\n  \"preferredIndustries\": [\"Technology\", \"Fintech\", \"Healthcare\"],\n  \"minBudget\": 50000,\n  \"maxBudget\": 500000\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Preferences",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/investor/preferences",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{investorAccessToken}}" }
+            ]
+          }
+        },
+        {
+          "name": "Get Investment History",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/investor/investments",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{investorAccessToken}}" }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Investments",
+      "item": [
+        {
+          "name": "Express Interest",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/deals/1/interest",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{investorAccessToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 100000\n}"
+            }
+          }
+        },
+        {
+          "name": "Make Investment",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/deals/1/invest",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{investorAccessToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 100000\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Deal Investors",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/deals/1/investors",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{corporateAccessToken}}" }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Analytics",
+      "item": [
+        {
+          "name": "Deal Analytics",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/analytics/deals/1",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{corporateAccessToken}}" }
+            ]
+          }
+        },
+        {
+          "name": "Platform Overview",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/analytics/overview",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{corporateAccessToken}}" }
+            ]
+          }
+        },
+        {
+          "name": "Trends (Daily)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/analytics/trends?period=daily",
+              "host": ["{{baseUrl}}"],
+              "path": ["analytics", "trends"],
+              "query": [{ "key": "period", "value": "daily" }]
+            },
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{corporateAccessToken}}" }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health Check",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/health"
+          }
+        }
+      ]
+    }
+  ]
+}
