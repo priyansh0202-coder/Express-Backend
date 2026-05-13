@@ -1,0 +1,140 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  INVESTOR
+  CORPORATE
+  ADMIN
+}
+
+enum DealStatus {
+  OPEN
+  PARTIALLY_FILLED
+  CLOSED
+}
+
+enum RiskLevel {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum InvestmentStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  password     String
+  role         Role
+  refreshToken String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  deals       Deal[]
+  investments Investment[]
+  interests   Interest[]
+  preferences InvestorPreference?
+
+  @@index([email])
+  @@index([role])
+}
+
+model Deal {
+  id                  Int        @id @default(autoincrement())
+  companyName         String
+  industry            String
+  investmentRequired  Float
+  expectedROI         Float
+  riskLevel           RiskLevel
+  riskScore           Int
+  status              DealStatus @default(OPEN)
+  description         String
+  minInvestment       Float
+  maxInvestment       Float
+  targetAmount        Float
+  currentRaisedAmount Float      @default(0)
+  closingDate         DateTime
+  tags                String[]
+  isDeleted           Boolean    @default(false)
+  interestCount       Int        @default(0)
+
+  createdById Int
+  createdBy   User @relation(fields: [createdById], references: [id])
+
+  investments Investment[]
+  interests   Interest[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([industry])
+  @@index([riskLevel])
+  @@index([status])
+  @@index([closingDate])
+  @@index([isDeleted])
+  @@index([industry, riskLevel, status])
+  @@index([createdById])
+}
+
+model Investment {
+  id     Int              @id @default(autoincrement())
+  amount Float
+  status InvestmentStatus @default(CONFIRMED)
+
+  investorId Int
+  investor   User @relation(fields: [investorId], references: [id])
+
+  dealId Int
+  deal   Deal @relation(fields: [dealId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([investorId])
+  @@index([dealId])
+  @@index([investorId, dealId])
+  @@index([createdAt])
+}
+
+model Interest {
+  id     Int   @id @default(autoincrement())
+  amount Float
+
+  investorId Int
+  investor   User @relation(fields: [investorId], references: [id])
+
+  dealId Int
+  deal   Deal @relation(fields: [dealId], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@unique([investorId, dealId])
+  @@index([investorId])
+  @@index([dealId])
+}
+
+model InvestorPreference {
+  id                  Int       @id @default(autoincrement())
+  riskAppetite        RiskLevel
+  preferredIndustries String[]
+  minBudget           Float
+  maxBudget           Float
+
+  investorId Int  @unique
+  investor   User @relation(fields: [investorId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
